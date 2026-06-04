@@ -1,0 +1,33 @@
+services:
+  app:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/storage:/var/www/html/storage
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: eventhorizon
+      MYSQL_USER: eventhorizon
+      MYSQL_PASSWORD: eventhorizon
+      MYSQL_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
