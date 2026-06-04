@@ -17,6 +17,9 @@ const EVENT_TYPE_OPTIONS = [
     { value: 'networking', label: 'Networking' },
     { value: 'outro', label: 'Outro' },
 ];
+const uploadConfig = window.EventHorizonConfig?.uploads ?? {};
+const EVENT_INVITE_MAX_BYTES = uploadConfig.eventInviteMaxBytes ?? 5 * 1024 * 1024;
+const EVENT_INVITE_MAX_LABEL = uploadConfig.eventInviteMaxLabel ?? '5 MB';
 
 export function EventFormPage({ mode }) {
     const { user } = useAuth();
@@ -81,6 +84,12 @@ export function EventFormPage({ mode }) {
         event.preventDefault();
         setSubmitting(true);
         setMessage('');
+
+        if (form.invite_image && form.invite_image.size > EVENT_INVITE_MAX_BYTES) {
+            setMessage(`Envie uma imagem de ate ${EVENT_INVITE_MAX_LABEL} para o convite.`);
+            setSubmitting(false);
+            return;
+        }
 
         const body = new FormData();
         body.append('name', form.name);
@@ -250,13 +259,25 @@ export function EventFormPage({ mode }) {
                                 accept="image/*"
                                 onChange={(event) => {
                                     const file = event.target.files?.[0] ?? null;
+
+                                    if (file && file.size > EVENT_INVITE_MAX_BYTES) {
+                                        event.target.value = '';
+                                        setForm((current) => ({ ...current, invite_image: null }));
+                                        setMessage(`Envie uma imagem de ate ${EVENT_INVITE_MAX_LABEL} para o convite.`);
+                                        return;
+                                    }
+
                                     setForm((current) => ({ ...current, invite_image: file }));
+                                    setMessage('');
                                     if (file) {
                                         setPreview(URL.createObjectURL(file));
                                     }
                                 }}
                                 type="file"
                             />
+                            <small className="field-hint">
+                                Envie JPG, PNG ou similar com ate {EVENT_INVITE_MAX_LABEL}.
+                            </small>
                         </label>
                     </div>
 

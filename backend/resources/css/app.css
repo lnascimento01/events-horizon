@@ -421,6 +421,11 @@ img {
     font-size: 0.92rem;
 }
 
+.field-hint {
+    color: rgba(255, 249, 239, 0.6);
+    font-size: 0.82rem;
+}
+
 .field input,
 .field select {
     min-height: 52px;

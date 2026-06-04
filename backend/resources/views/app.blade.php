@@ -12,6 +12,7 @@
             $appleTouch = asset('brand/apple-touch-icon.png');
             $ogImage = asset('brand/og-image.png');
             $twitterImage = asset('brand/twitter-card.png');
+            $eventInviteMaxKb = (int) config('uploads.event_invite_max_kb', 5120);
         @endphp
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +51,15 @@
         <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 
         <title>{{ $appName }}</title>
+        <script>
+            window.EventHorizonConfig = @json([
+                'uploads' => [
+                    'eventInviteMaxKb' => $eventInviteMaxKb,
+                    'eventInviteMaxBytes' => $eventInviteMaxKb * 1024,
+                    'eventInviteMaxLabel' => ceil($eventInviteMaxKb / 1024).' MB',
+                ],
+            ]);
+        </script>
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.jsx'])
     </head>

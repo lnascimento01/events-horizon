@@ -9,6 +9,8 @@ use Illuminate\Validation\Validator;
 
 class StoreEventRequest extends FormRequest
 {
+    private const DEFAULT_INVITE_IMAGE_MAX_KB = 5120;
+
     public function authorize(): bool
     {
         return true;
@@ -33,7 +35,18 @@ class StoreEventRequest extends FormRequest
             'organizer_phone' => ['required', 'string'],
             'event_date' => ['required', 'date'],
             'event_time' => ['nullable', 'date_format:H:i'],
-            'invite_image' => ['nullable', 'image', 'max:5120'],
+            'invite_image' => ['nullable', 'image', 'max:'.$this->inviteImageMaxKilobytes()],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'invite_image.image' => 'Envie uma imagem valida para o convite.',
+            'invite_image.max' => sprintf(
+                'Envie uma imagem de ate %d MB para o convite.',
+                $this->inviteImageMaxMegabytes()
+            ),
         ];
     }
 
@@ -48,5 +61,15 @@ class StoreEventRequest extends FormRequest
                 $validator->errors()->add('event_type_other', 'Descreva o tipo do evento quando selecionar outro.');
             }
         });
+    }
+
+    private function inviteImageMaxKilobytes(): int
+    {
+        return (int) config('uploads.event_invite_max_kb', self::DEFAULT_INVITE_IMAGE_MAX_KB);
+    }
+
+    private function inviteImageMaxMegabytes(): int
+    {
+        return (int) ceil($this->inviteImageMaxKilobytes() / 1024);
     }
 }
